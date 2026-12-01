@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFacebookF, faGithub } from '@fortawesome/free-brands-svg-icons';
 import './App.css';
@@ -6,8 +6,38 @@ import Navbar from './Components/Navbar';
 import Search from './Components/Search';
 import Users from './Components/Users';
 import Chatroom from './Components/Chatroom';
+import { createReplyProvider } from './bot/ruleBasedProvider';
+
+const VITABOT_ID = 'vitabot';
+const replyProvider = createReplyProvider({ mode: 'rules' });
+
+function formatMessageTime() {
+  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date());
+}
+
+function createBotWelcomeMessage(id) {
+  return {
+    id,
+    from: 'them',
+    source: 'bot',
+    text: 'Hi! I’m VitaBot, Vita-Chat’s automated assistant. Ask me about this demo or type “help” to get started.',
+    time: 'Just now',
+  };
+}
 
 const initialConversations = [
+  {
+    id: VITABOT_ID,
+    name: 'VitaBot',
+    initials: 'VB',
+    color: 'bot',
+    status: 'Online',
+    isBot: true,
+    preview: 'Your automated assistant, ready to help',
+    time: 'Now',
+    unread: 0,
+    messages: [createBotWelcomeMessage('vitabot-welcome')],
+  },
   {
     id: 'maya',
     name: 'Maya Chen',
@@ -152,9 +182,17 @@ function ActivityView() {
 
 function App() {
   const [conversations, setConversations] = useState(initialConversations);
-  const [activeId, setActiveId] = useState(initialConversations[0].id);
+  const [activeId, setActiveId] = useState('maya');
   const [query, setQuery] = useState('');
   const [section, setSection] = useState('messages');
+  const [botEnabled, setBotEnabled] = useState(true);
+  const [pendingBotReplies, setPendingBotReplies] = useState(0);
+  const [botReplyError, setBotReplyError] = useState('');
+  const botEnabledRef = useRef(true);
+  const messageSequence = useRef(0);
+  const pendingReplyIds = useRef(new Set());
+  const repliedToMessageIds = useRef(new Set());
+  const replyTimers = useRef(new Map());
 
   const activeConversation = conversations.find((conversation) => conversation.id === activeId);
   const filteredConversations = useMemo(() => {
@@ -164,6 +202,81 @@ function App() {
       `${conversation.name} ${conversation.preview}`.toLowerCase().includes(normalizedQuery),
     );
   }, [conversations, query]);
+
+  useEffect(() => () => {
+    replyTimers.current.forEach((timer) => window.clearTimeout(timer));
+    replyTimers.current.clear();
+    pendingReplyIds.current.clear();
+  }, []);
+
+  function createMessageId() {
+    messageSequence.current += 1;
+    return `local-${Date.now()}-${messageSequence.current}`;
+  }
+
+  function cancelPendingBotReplies() {
+    replyTimers.current.forEach((timer) => window.clearTimeout(timer));
+    replyTimers.current.clear();
+    pendingReplyIds.current.clear();
+    setPendingBotReplies(0);
+  }
+
+  function queueBotReply(message, history) {
+    if (!botEnabledRef.current || repliedToMessageIds.current.has(message.id)) return;
+
+    repliedToMessageIds.current.add(message.id);
+    pendingReplyIds.current.add(message.id);
+    setPendingBotReplies(pendingReplyIds.current.size);
+
+    const timer = window.setTimeout(async () => {
+      replyTimers.current.delete(message.id);
+      try {
+        if (!botEnabledRef.current || !pendingReplyIds.current.has(message.id)) return;
+
+        const reply = await replyProvider.reply({
+          message: message.text,
+          messageId: message.id,
+          history,
+        });
+        if (!botEnabledRef.current || !pendingReplyIds.current.has(message.id)) return;
+        if (typeof reply !== 'string' || !reply.trim()) {
+          throw new Error('VitaBot reply provider returned an empty response.');
+        }
+
+        const botMessage = {
+          id: createMessageId(),
+          from: 'them',
+          source: 'bot',
+          text: reply.trim(),
+          time: formatMessageTime(),
+        };
+        setConversations((current) =>
+          current.map((conversation) =>
+            conversation.id === VITABOT_ID
+              ? {
+                ...conversation,
+                messages: [...conversation.messages, botMessage],
+                preview: botMessage.text,
+                time: 'Now',
+              }
+              : conversation,
+          ),
+        );
+        setBotReplyError('');
+      } catch (error) {
+        console.error('VitaBot reply provider failed:', error);
+        if (botEnabledRef.current && pendingReplyIds.current.has(message.id)) {
+          setBotReplyError('VitaBot couldn’t reply this time. Please try again.');
+        }
+      } finally {
+        if (pendingReplyIds.current.delete(message.id)) {
+          setPendingBotReplies(pendingReplyIds.current.size);
+        }
+      }
+    }, 650);
+
+    replyTimers.current.set(message.id, timer);
+  }
 
   function selectConversation(id) {
     setActiveId(id);
@@ -175,20 +288,68 @@ function App() {
     );
   }
 
-  function sendMessage(text) {
-    const message = {
-      id: Date.now(),
-      from: 'you',
-      text,
-      time: new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date()),
-    };
+  function toggleBot() {
+    const nextEnabled = !botEnabledRef.current;
+    botEnabledRef.current = nextEnabled;
+    setBotEnabled(nextEnabled);
+    setBotReplyError('');
+    if (!nextEnabled) cancelPendingBotReplies();
+  }
+
+  function clearBotConversation() {
+    cancelPendingBotReplies();
+    setBotReplyError('');
     setConversations((current) =>
       current.map((conversation) =>
-        conversation.id === activeId
-          ? { ...conversation, messages: [...conversation.messages, message], preview: text, time: 'Now' }
+        conversation.id === VITABOT_ID
+          ? { ...conversation, messages: [], preview: 'Conversation cleared', time: 'Now' }
           : conversation,
       ),
     );
+  }
+
+  function startNewBotConversation() {
+    cancelPendingBotReplies();
+    setBotReplyError('');
+    const welcomeMessage = createBotWelcomeMessage(createMessageId());
+    setConversations((current) =>
+      current.map((conversation) =>
+        conversation.id === VITABOT_ID
+          ? {
+            ...conversation,
+            messages: [welcomeMessage],
+            preview: 'Your automated assistant, ready to help',
+            time: 'Now',
+          }
+          : conversation,
+      ),
+    );
+  }
+
+  function sendMessage(text) {
+    const trimmedText = typeof text === 'string' ? text.trim() : '';
+    if (!trimmedText || !activeConversation) return;
+
+    const message = {
+      id: createMessageId(),
+      from: 'you',
+      source: 'user',
+      text: trimmedText,
+      time: formatMessageTime(),
+    };
+    const history = [...activeConversation.messages, message];
+    setConversations((current) =>
+      current.map((conversation) =>
+        conversation.id === activeId
+          ? { ...conversation, messages: [...conversation.messages, message], preview: trimmedText, time: 'Now' }
+          : conversation,
+      ),
+    );
+
+    if (activeConversation.isBot) {
+      setBotReplyError('');
+      if (botEnabledRef.current) queueBotReply(message, history);
+    }
   }
 
   return (
@@ -222,6 +383,12 @@ function App() {
             conversation={activeConversation}
             onSendMessage={sendMessage}
             onBack={() => setSection('messages-list')}
+            botEnabled={botEnabled}
+            botReplyError={botReplyError}
+            isBotTyping={pendingBotReplies > 0}
+            onToggleBot={toggleBot}
+            onClearConversation={clearBotConversation}
+            onNewConversation={startNewBotConversation}
           />
         )}
         {section === 'messages-list' && (

@@ -13,12 +13,22 @@ Vita-Chat is a starting point for a chat product: it provides an interactive con
 - Responsive conversation list and chat layout.
 - Search sample conversations by contact name or preview.
 - Send temporary messages in the currently selected conversation.
+- Chat with VitaBot, a free, rule-based automated assistant with greetings, help, feature answers, basic context, and a transparent fallback.
+- Pause or resume VitaBot replies, clear its history, or start a fresh conversation.
 - Unread indicators that clear when a conversation is selected.
 - Activity, settings, and About views with empty/demo states.
 - A highlighted creator profile with GitHub and Facebook links supplied by the project owner.
 - Keyboard-accessible controls, visible focus states, and reduced-motion support.
 
 Calls, account management, notifications, and persistence are not connected in this frontend demo.
+
+## Using VitaBot
+
+Choose **VitaBot** in the conversation list and send a message. The assistant shows a short typing indicator before replying. Its local rules cover greetings, common questions, thanks, help, Vita-Chat demo features, and a few follow-up messages; unmatched questions receive an explicit rule-based fallback.
+
+Use **Auto-reply on/off** to enable or pause responses. Messages can still be entered while replies are paused. **Clear conversation** removes the current VitaBot transcript; **New conversation** starts again with its welcome message. Chat and bot history are held in memory only and are reset when the page reloads.
+
+VitaBot runs entirely in the browser and needs no API key or paid service. Its provider contract lives in `src/bot/ruleBasedProvider.js`; a future AI provider can implement the same `reply({ message, messageId, history })` interface. Any provider that needs credentials or calls a model should be connected through a trusted backend, not by embedding secrets in this frontend.
 
 ## Screenshots
 
@@ -70,7 +80,7 @@ No database is included or required. Sample contacts and messages are defined in
 
 | Command | Description |
 | --- | --- |
-| `npm start` | Start the local development server. |
+| `npm run dev` | Start the Vite development server. |
 | `npm start` | Start the Vite development server. |
 | `npm test` | Run the Vitest suite once. |
 | `npm run test:watch` | Run Vitest in watch mode. |
@@ -96,6 +106,9 @@ src/
     Search.jsx              Conversation search input
     Users.jsx               Filtered conversation list
   App.test.jsx              Focused UI interaction tests
+  bot/
+    ruleBasedProvider.js    VitaBot rules and provider interface
+    ruleBasedProvider.test.js Rule and provider tests
 package.json                Dependencies and npm scripts
 ```
 

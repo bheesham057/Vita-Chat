@@ -334,6 +334,15 @@
   color: #8062b0;
 }
 
+.person-avatar--bot {
+  background: linear-gradient(145deg, #eeedff, #dff3ed);
+  color: #6053ca;
+}
+
+.person-avatar--bot svg {
+  font-size: 15px;
+}
+
 .online-indicator {
   position: absolute;
   right: -1px;
@@ -364,6 +373,24 @@
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.conversation-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+
+.bot-list-badge {
+  flex: 0 0 auto;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: #ecebff;
+  color: #665bd0;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
 }
 
 .conversation-item time {
@@ -486,6 +513,22 @@
   background: #45b987;
 }
 
+.bot-contact-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.automated-label {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #f1f0ff;
+  color: #7165c7;
+  font-size: 8px;
+  font-weight: 600;
+}
+
 .chat-header-actions {
   display: flex;
   gap: 7px;
@@ -508,6 +551,63 @@
 .chat-header-actions button:disabled {
   cursor: not-allowed;
   opacity: 0.62;
+}
+
+.bot-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.bot-toggle,
+.bot-icon-button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 9px;
+  border: 1px solid #e9eaf1;
+  border-radius: 9px;
+  background: #fff;
+  color: #73788a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bot-toggle:hover,
+.bot-icon-button:hover {
+  border-color: #cbc6f2;
+  background: #faf9ff;
+  color: #5b50bf;
+}
+
+.bot-toggle--enabled {
+  border-color: #dcefe5;
+  background: #f4fbf7;
+  color: #398665;
+}
+
+.bot-toggle__indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b6bbc5;
+}
+
+.bot-toggle--enabled .bot-toggle__indicator {
+  background: #42b77d;
+  box-shadow: 0 0 0 3px rgba(66, 183, 125, 0.12);
+}
+
+.bot-icon-button {
+  width: 32px;
+  padding: 0;
+  font-size: 11px;
 }
 
 .chat-demo-banner {
@@ -579,6 +679,13 @@
   flex: 0 0 25px;
 }
 
+.message-author {
+  padding-left: 3px;
+  color: #858a9b;
+  font-size: 8px;
+  font-weight: 600;
+}
+
 .message-content {
   display: grid;
   max-width: min(74%, 440px);
@@ -613,6 +720,76 @@
   padding: 0 3px;
   color: #a4a8b5;
   font-size: 8px;
+}
+
+.bot-typing {
+  min-height: 31px;
+}
+
+.typing-indicator {
+  display: flex;
+  height: 28px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 11px;
+  border-radius: 12px 12px 12px 4px;
+  background: #f3f4f8;
+}
+
+.typing-indicator > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #9994cf;
+  animation: vitabot-typing 1s ease-in-out infinite;
+}
+
+.typing-indicator > span:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.typing-indicator > span:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+@keyframes vitabot-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+
+.bot-empty-state {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: #8c91a1;
+  font-size: 10px;
+  text-align: center;
+}
+
+.bot-empty-state strong {
+  color: #414558;
+  font-size: 12px;
+}
+
+.bot-empty-state__icon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  margin-bottom: 4px;
+  place-items: center;
+  border-radius: 14px;
+  background: #efeeff;
+  color: #6256ca;
+  font-size: 18px;
+}
+
+.bot-reply-error {
+  padding: 0 25px;
+  margin: 0 0 8px;
+  color: #b34a4a;
+  font-size: 10px;
 }
 
 .composer {
@@ -1113,8 +1290,8 @@ input:focus-visible {
   .chat-header {
     min-height: 66px;
     flex-basis: 66px;
-    gap: 9px;
-    padding: 0 11px;
+    gap: 7px;
+    padding: 0 9px;
   }
 
   .chat-header > .person-avatar {
@@ -1134,6 +1311,27 @@ input:focus-visible {
 
   .chat-header-actions {
     gap: 4px;
+  }
+
+  .bot-controls {
+    gap: 4px;
+  }
+
+  .bot-toggle {
+    gap: 4px;
+    min-height: 30px;
+    padding: 0 6px;
+    font-size: 8px;
+  }
+
+  .bot-toggle__indicator {
+    width: 6px;
+    height: 6px;
+  }
+
+  .bot-icon-button {
+    width: 29px;
+    min-height: 30px;
   }
 
   .chat-header-actions button {

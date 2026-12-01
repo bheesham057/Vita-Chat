@@ -1,3 +1,6 @@
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faRobot } from '@fortawesome/free-solid-svg-icons';
+
 function Users({ conversations, activeId, onSelect, query }) {
   if (conversations.length === 0) {
     return (
@@ -19,12 +22,15 @@ function Users({ conversations, activeId, onSelect, query }) {
           aria-current={activeId === conversation.id ? 'true' : undefined}
         >
           <span className={`person-avatar person-avatar--${conversation.color}`} aria-hidden="true">
-            {conversation.initials}
+            {conversation.isBot ? <FontAwesomeIcon icon={faRobot} /> : conversation.initials}
             {conversation.status === 'Online' && <span className="online-indicator" />}
           </span>
           <span className="conversation-item__body">
             <span className="conversation-item__top">
-              <span className="conversation-name">{conversation.name}</span>
+              <span className="conversation-title">
+                <span className="conversation-name">{conversation.name}</span>
+                {conversation.isBot && <span className="bot-list-badge">BOT</span>}
+              </span>
               <time>{conversation.time}</time>
             </span>
             <span className="conversation-item__bottom">
