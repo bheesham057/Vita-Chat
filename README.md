@@ -1,70 +1,139 @@
-# Getting Started with Create React App
+# Vita-Chat
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Vita-Chat is a lightweight, responsive chat interface demo created and maintained by **Bheesham Shastri (@bheesham057)**. It presents a polished conversation experience with sample contacts and in-memory demo messaging.
 
-## Available Scripts
+> **Project status:** this repository currently contains a React frontend only. It does not include a backend, authentication, API, database, or real-time messaging service. The included conversations are sample content, and messages sent in the UI disappear when the page is reloaded.
 
-In the project directory, you can run:
+## Overview
 
-### `npm start`
+Vita-Chat is a starting point for a chat product: it provides an interactive conversation UI and clear product branding, while leaving server-side messaging and account features for a future implementation.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Features
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- Responsive conversation list and chat layout.
+- Search sample conversations by contact name or preview.
+- Send temporary messages in the currently selected conversation.
+- Unread indicators that clear when a conversation is selected.
+- Activity, settings, and About views with empty/demo states.
+- A highlighted creator profile with GitHub and Facebook links supplied by the project owner.
+- Keyboard-accessible controls, visible focus states, and reduced-motion support.
 
-### `npm test`
+Calls, account management, notifications, and persistence are not connected in this frontend demo.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Screenshots
 
-### `npm run build`
+Screenshots are not included yet. Add screenshots here when they are available.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Technology
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- React 19
+- Vite 8
+- JavaScript and CSS
+- Font Awesome React icons
+- Vitest and jsdom
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+There is no backend framework, database, or environment-specific API configured in this repository.
 
-### `npm run eject`
+## Prerequisites
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- Node.js 20.19 or newer, or 22.12 or newer
+- npm (included with Node.js)
+- Git
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Installation
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Clone the repository and install its locked dependencies:
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```bash
+git clone https://github.com/bheesham057/Vita-Chat.git
+cd Vita-Chat
+npm ci
+```
 
-## Learn More
+Start the development server:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```bash
+npm start
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Open the local URL printed by Vite (by default [http://localhost:5173](http://localhost:5173)).
 
-### Code Splitting
+## Environment configuration
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+No environment variables are required by the current application. There are no API endpoints or secrets to configure. Do not put credentials or private keys in frontend code or in variables prefixed with `REACT_APP_`; values compiled into a browser app are public.
 
-### Analyzing the Bundle Size
+## Database setup
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+No database is included or required. Sample contacts and messages are defined in the frontend and held in React state while the page is open. No records are written to local storage or a remote service.
 
-### Making a Progressive Web App
+## Scripts
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+| Command | Description |
+| --- | --- |
+| `npm start` | Start the local development server. |
+| `npm start` | Start the Vite development server. |
+| `npm test` | Run the Vitest suite once. |
+| `npm run test:watch` | Run Vitest in watch mode. |
+| `npm run build` | Create an optimized static production build in `dist/`. |
+| `npm run preview` | Preview the production build locally. |
 
-### Advanced Configuration
+## Project structure
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+```text
+public/
+  manifest.json             Vita-Chat install/display metadata
+  vita-chat-icon.svg        Vita-Chat app icon
+index.html                  HTML document, metadata, and application title
+vite.config.mjs              Vite, React, and Vitest configuration
+src/
+  App.jsx                   Demo conversation state and application views
+  App.css                   Layout, components, responsive styles, and theme
+  index.css                 Global styles and resets
+  index.jsx                 React application entry point
+  Components/
+    Chatroom.jsx            Conversation history and message composer
+    Navbar.jsx              Main navigation and profile
+    Search.jsx              Conversation search input
+    Users.jsx               Filtered conversation list
+  App.test.jsx              Focused UI interaction tests
+package.json                Dependencies and npm scripts
+```
 
-### Deployment
+## Testing and production build
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Run the tests and production build before publishing:
 
-### `npm run build` fails to minify
+```bash
+npm test
+npm run build
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The production output is static content in `dist/` and can be deployed to any static hosting service that serves the application entry point. No server API is bundled.
+
+## Troubleshooting
+
+- **Dependencies appear inconsistent:** run `npm ci` to reinstall exactly what is recorded in `package-lock.json`.
+- **The development server port is occupied:** stop the other process or use Vite's `--port` option.
+- **A message disappears after refresh:** this is expected; demo messages are in memory and are not persisted.
+- **A user/account or server response is unavailable:** authentication and backend services are not part of this repository.
+- **Node.js version is rejected:** use Node.js 20.19+ or 22.12+ as required by the current Vite toolchain.
+
+## Security considerations
+
+This is a frontend demo, not a secure messaging service. It has no authentication, authorization, transport to a backend, database, or server-side validation. Do not enter real private or sensitive messages. Any future backend should add secure authentication, authorization checks, input validation, abuse protections, transport security, and secret management; browser-delivered configuration must be treated as public.
+
+The project uses Vite rather than the unmaintained Create React App toolchain. Check dependencies regularly with `npm audit`; `npm audit --omit=dev` checks the smaller set of packages needed at runtime.
+
+## Developer
+
+**Bheesham Shastri** — **@bheesham057**
+
+Original creator of this customized Vita-Chat version, and its developer and maintainer. This attribution does not claim authorship of every line inherited from the project it started from.
+
+- GitHub: [github.com/bheesham057](https://github.com/bheesham057)
+- Facebook: [facebook.com/bheesham057](https://www.facebook.com/bheesham057)
+- Project: [bheesham057/Vita-Chat](https://github.com/bheesham057/Vita-Chat)
+
+## License
+
+No `LICENSE` file or license declaration is present in this repository. No open-source reuse terms are specified; contact the project owner before redistributing or reusing the code.
